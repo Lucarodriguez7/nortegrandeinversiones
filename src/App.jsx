@@ -12,13 +12,13 @@ import Contact        from "./pages/Contact";
 import Favorites      from "./pages/Favorites";
 import WhatsAppFloat  from "./components/WhatsAppFloat";
 
-import Login           from "./pages/admin/Login";
-import Dashboard       from "./pages/admin/dashboard";
-import Leads           from "./pages/admin/Leads";
-import Insights        from "./pages/admin/Insights";
-import NewProperty     from "./pages/admin/NewProperty";
-import EditProperty    from "./pages/admin/EditProperty";
-import PropertiesManager from "./pages/admin/PropertiesManager";
+import Login from "./pages/admin/login.jsx"
+import Dashboard from "./pages/admin/dashboard.jsx"
+import Leads from "./pages/admin/Leads.jsx"
+import Insights from "./pages/admin/Insights.jsx"
+import NewProperty from "./pages/admin/NewProperty.jsx"
+import EditProperty from "./pages/admin/EditProperty.jsx"
+import PropertiesManager from "./pages/admin/PropertiesManager.jsx"
 
 function ScrollTop() {
   const { pathname } = useLocation();
