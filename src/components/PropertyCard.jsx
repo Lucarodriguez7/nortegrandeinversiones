@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import FavoriteButton from "./FavoriteButton";
 import "./PropertyCard.css";
 
-function fmt(price, currency) {
+function fmt(price, operation) {
   if (!price) return "Consultar";
-  return `${currency === "USD" ? "USD" : "$"} ${price.toLocaleString("es-AR")}`;
+  if (operation === "alquiler") return `$ ${price.toLocaleString("es-AR")}`;
+  return `USD ${price.toLocaleString("es-AR")}`;
 }
 
 export default function PropertyCard({ property, size = "normal" }) {
@@ -84,7 +85,7 @@ export default function PropertyCard({ property, size = "normal" }) {
         <div className="pcard__footer">
           <div className="pcard__price-wrap">
             <p className="pcard__price font-data">
-              {fmt(price, currency)}
+              {fmt(price, operation)}
               {operation === "alquiler" && <span className="pcard__price-period">/mes</span>}
             </p>
           </div>
