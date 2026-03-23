@@ -3,8 +3,23 @@ import { useNavigate } from "react-router-dom";
 import "./HeroSearch.css";
 
 const OPERATIONS = ["Comprar", "Alquilar"];
-const TYPES      = ["Todos", "Departamento", "Casa", "Oficina", "Local", "Terreno", "PH"];
-const ZONES      = ["Todas las zonas", "Centro", "Güemes", "Los Acantilados", "Playa Grande", "Sierra de los Padres", "Microcentro"];
+const TYPES      = ["Todos", "Casa", "Departamento", "Dúplex", "Oficina", "Local Comercial", "Terreno", "Lote"];
+const ZONES      = [
+  "Todas las zonas",
+  "Centro",
+  "Microcentro",
+  "Barrio Libertad",
+  "Barrio Jardín",
+  "Barrio Alberdi",
+  "Barrio Belgrano",
+  "Barrio Ramón Carrillo",
+  "Barrio Palermo",
+  "La Banda",
+  "Termas de Río Hondo",
+  "Zona Norte",
+  "Zona Sur",
+  "Barrio Privado",
+];
 
 export default function HeroSearch() {
   const [op,   setOp]   = useState("Comprar");
@@ -14,16 +29,14 @@ export default function HeroSearch() {
 
   const handleSearch = () => {
     const params = new URLSearchParams();
-    if (op   === "Alquilar")              params.set("op",   "alquiler");
-    else                                  params.set("op",   "venta");
-    if (type !== "Todos")                 params.set("type", type.toLowerCase());
-    if (zone !== "Todas las zonas")       params.set("q",    zone);
+    params.set("op", op === "Alquilar" ? "alquiler" : "venta");
+    if (type !== "Todos")           params.set("type", type.toLowerCase());
+    if (zone !== "Todas las zonas") params.set("q",    zone);
     navigate(`/propiedades?${params.toString()}`);
   };
 
   return (
     <div className="hero-search animate-fade-up delay-4">
-      {/* Operation tabs */}
       <div className="hero-search__tabs">
         {OPERATIONS.map((o) => (
           <button
@@ -36,7 +49,6 @@ export default function HeroSearch() {
         ))}
       </div>
 
-      {/* Search bar — top-left radius = 0 when first tab active, else rounded */}
       <div className={`hero-search__bar ${op === "Comprar" ? "hero-search__bar--first-active" : "hero-search__bar--second-active"}`}>
         <div className="hero-search__field">
           <label className="hero-search__label">Tipo</label>

@@ -5,6 +5,7 @@ import Footer from "../components/Footer";
 import { useProperty, useProperties } from "../hooks/useProperties";
 import PropertyCard from "../components/PropertyCard";
 import config from "../config";
+import { supabase } from "../lib/supabaseClient";
 import "./PropertyDetail.css";
 
 const fmt = (n, op) => {
@@ -22,10 +23,35 @@ export default function PropertyDetail() {
   const [showAll,   setShowAll] = useState(false);
   const [lightbox,  setLight]  = useState(null);
 
+  // Formulario de consulta
+  const [form,        setForm]        = useState({ name: "", phone: "", message: "" });
+  const [formSent,    setFormSent]    = useState(false);
+  const [formLoading, setFormLoading] = useState(false);
+  const [showForm,    setShowForm]    = useState(false);
+
   // Hook de similares — SIEMPRE antes de cualquier return
   const propType = property?.type;
   const { properties: similares } = useProperties({ type: propType, limit: 4 });
   const similaresFiltradas = similares.filter(p => p.id !== property?.id).slice(0, 3);
+
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.name || !form.phone) return;
+    setFormLoading(true);
+    await supabase.from("leads").insert([{
+      name:        form.name,
+      phone:       form.phone,
+      message:     `Consulta general - ${form.message || "Consulta desde el detalle de propiedad"}`,
+      property_id: property?.id || null,
+      status:      "pendiente",
+      source:      "detalle-propiedad",
+    }]);
+    setFormLoading(false);
+    setFormSent(true);
+    // También abre WhatsApp
+    const waMsg = `Hola! Me interesa la propiedad "${property?.title}". Soy ${form.name}, mi teléfono es ${form.phone}. ${form.message}`;
+    window.open(`https://wa.me/${config.contact.whatsapp}?text=${encodeURIComponent(waMsg)}`, "_blank");
+  };
 
   if (loading) {
     return (
@@ -333,9 +359,61 @@ export default function PropertyDetail() {
                       Llamar al asesor
                     </a>
                   )}
-                  <Link to="/contacto" className="btn btn-outline" style={{ width:"100%", justifyContent:"center" }}>
-                    Enviar consulta
-                  </Link>
+
+                  {/* Formulario inline */}
+                  {!showForm && !formSent && (
+                    <button
+                      className="btn btn-outline"
+                      style={{ width:"100%", justifyContent:"center" }}
+                      onClick={() => setShowForm(true)}
+                    >
+                      Enviar consulta
+                    </button>
+                  )}
+
+                  {showForm && !formSent && (
+                    <form onSubmit={handleFormSubmit} className="pdetail__inline-form">
+                      <input
+                        className="pdetail__inline-input"
+                        placeholder="Tu nombre *"
+                        value={form.name}
+                        onChange={e => setForm({ ...form, name: e.target.value })}
+                        required
+                      />
+                      <input
+                        className="pdetail__inline-input"
+                        placeholder="Tu teléfono *"
+                        value={form.phone}
+                        onChange={e => setForm({ ...form, phone: e.target.value })}
+                        required
+                      />
+                      <textarea
+                        className="pdetail__inline-input"
+                        placeholder="Mensaje (opcional)"
+                        rows={2}
+                        value={form.message}
+                        onChange={e => setForm({ ...form, message: e.target.value })}
+                        style={{ resize: "none" }}
+                      />
+                      <button
+                        type="submit"
+                        className="btn btn-primary"
+                        style={{ width:"100%", justifyContent:"center" }}
+                        disabled={formLoading}
+                      >
+                        {formLoading ? "Enviando..." : "Enviar consulta"}
+                      </button>
+                    </form>
+                  )}
+
+                  {formSent && (
+                    <div className="pdetail__form-sent">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                      ¡Consulta recibida! Te contactamos pronto.
+                    </div>
+                  )}
                 </div>
 
                 <p className="pdetail__ref">Ref. #{property.id} · {type}</p>
